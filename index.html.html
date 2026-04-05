@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balance Scale Game</title>
+<style>
+body { font-family: Arial; text-align: center; background: #f0f8ff; }
+.container { margin-top: 20px; }
+.scale { position: relative; width: 300px; height: 200px; margin: auto; }
+.beam { width: 300px; height: 10px; background: #444; position: absolute; top: 80px; transform-origin: center; transition: transform 0.5s; }
+.plate { width: 80px; height: 10px; background: #888; position: absolute; top: 100px; }
+.left { left: 0; }
+.right { right: 0; }
+.objects { margin-top: 30px; }
+.item { display: inline-block; padding: 10px; margin: 5px; background: #ffcc00; cursor: grab; }
+.dropzone { display: inline-block; width: 120px; height: 60px; border: 2px dashed #555; margin: 10px; }
+</style>
+</head>
+<body>
+<h2>Balance Scale Game</h2>
+<p>Drag objects to each side and see which is heavier!</p>
+
+<div class="scale">
+  <div id="beam" class="beam"></div>
+  <div class="plate left"></div>
+  <div class="plate right"></div>
+</div>
+
+<div>
+  <div class="dropzone" id="leftZone">Left</div>
+  <div class="dropzone" id="rightZone">Right</div>
+</div>
+
+<div class="objects">
+  <div class="item" draggable="true" data-weight="1">Ball (1)</div>
+  <div class="item" draggable="true" data-weight="2">Apple (2)</div>
+  <div class="item" draggable="true" data-weight="3">Book (3)</div>
+</div>
+
+<script>
+let leftWeight = 0;
+let rightWeight = 0;
+
+const beam = document.getElementById("beam");
+
+function updateScale() {
+  let diff = rightWeight - leftWeight;
+  let angle = diff * 5; // tilt strength
+  if (angle > 20) angle = 20;
+  if (angle < -20) angle = -20;
+  beam.style.transform = `rotate(${angle}deg)`;
+}
+
+document.querySelectorAll('.item').forEach(item => {
+  item.addEventListener('dragstart', e => {
+    e.dataTransfer.setData('weight', item.dataset.weight);
+  });
+});
+
+function setupDrop(zone, side) {
+  zone.addEventListener('dragover', e => e.preventDefault());
+
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    let weight = parseInt(e.dataTransfer.getData('weight'));
+    if (side === 'left') leftWeight += weight;
+    else rightWeight += weight;
+    updateScale();
+  });
+}
+
+setupDrop(document.getElementById('leftZone'), 'left');
+setupDrop(document.getElementById('rightZone'), 'right');
+</script>
+
+</body>
+</html>
